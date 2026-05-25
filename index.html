@@ -17,6 +17,26 @@
 </head>
 <body>
   <div id="hint">drag to rotate</div>
+
+  <canvas id="confetti-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:10;"></canvas>
+
+  <div id="overlay" style="
+    display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+    align-items:center; justify-content:center; flex-direction:column;
+    z-index:20; pointer-events:none;
+  ">
+    <div style="
+      font-family: Georgia, serif; font-size: clamp(28px, 6vw, 60px);
+      color: white; text-align: center; text-shadow: 0 0 40px rgba(124,58,237,0.8);
+      opacity: 0; transition: opacity 1s ease; padding: 20px;
+    " id="overlay-text">🎂 Happy Birthday! 🎂</div>
+    <button id="share-btn" style="
+      margin-top: 24px; padding: 12px 28px; border-radius: 999px;
+      border: none; background: #7c3aed; color: white; font-size: 16px;
+      cursor: pointer; pointer-events: all; opacity: 0; transition: opacity 1s ease 0.5s;
+    ">Share 🎉</button>
+  </div>
+
   <script type="importmap">
     {
       "imports": {
@@ -205,7 +225,71 @@
     function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
 
     function showOverlay() {
-      console.log('overlay'); // replaced in Task 6
+      fireConfetti();
+
+      const overlay = document.getElementById('overlay');
+      overlay.style.display = 'flex';
+      // Trigger CSS transitions next frame
+      requestAnimationFrame(() => {
+        document.getElementById('overlay-text').style.opacity = '1';
+        document.getElementById('share-btn').style.opacity = '1';
+      });
+
+      document.getElementById('share-btn').addEventListener('click', () => {
+        const url = window.location.href;
+        if (navigator.share) {
+          navigator.share({ title: 'Happy Birthday!', url });
+        } else {
+          navigator.clipboard.writeText(url).then(() => {
+            document.getElementById('share-btn').textContent = 'Link copied!';
+          });
+        }
+      });
+    }
+
+    function fireConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      const COLORS = ['#7c3aed','#ec4899','#f59e0b','#10b981','#3b82f6','#f97316'];
+      const particles = Array.from({ length: 80 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -10 - Math.random() * 200,
+        r: 4 + Math.random() * 6,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        vx: (Math.random() - 0.5) * 3,
+        vy: 2 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        rotV: (Math.random() - 0.5) * 0.2,
+        alpha: 1,
+      }));
+
+      let frame = 0;
+      function drawConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.05; // gravity
+          p.rot += p.rotV;
+          if (p.y > canvas.height) { p.alpha -= 0.05; }
+          if (p.alpha <= 0) continue;
+          alive = true;
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.5);
+          ctx.restore();
+        }
+        frame++;
+        if (alive && frame < 300) requestAnimationFrame(drawConfetti);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      drawConfetti();
     }
 
     animate();
