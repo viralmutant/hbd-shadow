@@ -83,6 +83,10 @@
     let prevX = 0, prevY = 0;
     const ROT_SPEED = 0.006;
     let solved = false;
+    let snapping = false;
+    let snapProgress = 0; // 0 → 1
+    const SNAP_DURATION = 40; // frames (~0.67s at 60fps)
+    let snapFromX = 0, snapFromY = 0;
 
     // --- Drag / Touch Rotation ---
     const canvas = renderer.domElement;
@@ -161,7 +165,12 @@
     }
 
     function onSolve() {
-      console.log('SOLVED'); // placeholder — replaced in Task 5
+      isDragging = false;
+      snapping = true;
+      snapProgress = 0;
+      snapFromX = textMesh.rotation.x;
+      snapFromY = textMesh.rotation.y;
+      document.getElementById('hint').style.opacity = '0';
     }
 
     // --- Animate ---
@@ -177,8 +186,28 @@
         }
       }
 
+      if (snapping && textMesh) {
+        snapProgress = Math.min(snapProgress + 1 / SNAP_DURATION, 1);
+        const t = easeOutCubic(snapProgress);
+        textMesh.rotation.x = snapFromX + (TARGET_ROT_X - snapFromX) * t;
+        textMesh.rotation.y = snapFromY + (TARGET_ROT_Y - snapFromY) * t;
+        // Intensify light as snap completes
+        dirLight.intensity = 1.5 + t * 1.5; // 1.5 → 3.0
+        if (snapProgress >= 1) {
+          snapping = false;
+          showOverlay(); // Task 6
+        }
+      }
+
       renderer.render(scene, camera);
     }
+
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function showOverlay() {
+      console.log('overlay'); // replaced in Task 6
+    }
+
     animate();
   </script>
 </body>
