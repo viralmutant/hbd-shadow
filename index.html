@@ -150,9 +150,33 @@
       }
     );
 
+    // --- Helpers ---
+    function normalizeAngle(a) {
+      // wrap to [-PI, PI]
+      return ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    }
+
+    function angularDist(a, b) {
+      return Math.abs(normalizeAngle(a - b));
+    }
+
+    function onSolve() {
+      console.log('SOLVED'); // placeholder — replaced in Task 5
+    }
+
     // --- Animate ---
     function animate() {
       requestAnimationFrame(animate);
+
+      if (textMesh && !solved) {
+        const dx = angularDist(textMesh.rotation.x, TARGET_ROT_X);
+        const dy = angularDist(textMesh.rotation.y, TARGET_ROT_Y);
+        if (dx < 0.26 && dy < 0.26) {
+          solved = true;
+          onSolve();
+        }
+      }
+
       renderer.render(scene, camera);
     }
     animate();
