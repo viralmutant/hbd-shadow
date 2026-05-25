@@ -231,18 +231,22 @@
       overlay.style.display = 'flex';
       // Trigger CSS transitions next frame
       requestAnimationFrame(() => {
-        document.getElementById('overlay-text').style.opacity = '1';
-        document.getElementById('share-btn').style.opacity = '1';
+        requestAnimationFrame(() => {
+          document.getElementById('overlay-text').style.opacity = '1';
+          document.getElementById('share-btn').style.opacity = '1';
+        });
       });
 
       document.getElementById('share-btn').addEventListener('click', () => {
         const url = window.location.href;
         if (navigator.share) {
-          navigator.share({ title: 'Happy Birthday!', url });
+          navigator.share({ title: 'Happy Birthday!', url }).catch(() => {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(url)
+            .then(() => { document.getElementById('share-btn').textContent = 'Link copied!'; })
+            .catch(() => { document.getElementById('share-btn').textContent = 'Copy failed'; });
         } else {
-          navigator.clipboard.writeText(url).then(() => {
-            document.getElementById('share-btn').textContent = 'Link copied!';
-          });
+          document.getElementById('share-btn').textContent = 'Copy: ' + url;
         }
       });
     }
