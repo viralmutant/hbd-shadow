@@ -77,7 +77,47 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // --- Animate (placeholder — text added in Task 2) ---
+    // --- Text Object ---
+    let textMesh = null;
+    const TARGET_ROT_X = 0;
+    const TARGET_ROT_Y = 0;
+    const START_ROT_X = 1.2; // ~70 degrees — looks abstract
+    const START_ROT_Y = 0.5;
+
+    const loader = new FontLoader();
+    loader.load(
+      'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/fonts/helvetiker_bold.typeface.json',
+      (font) => {
+        const mat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.4, metalness: 0.3 });
+
+        // "Happy" — top
+        const geo1 = new TextGeometry('Happy', { font, size: 0.55, depth: 0.25, curveSegments: 6, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3 });
+        geo1.center();
+        const mesh1 = new THREE.Mesh(geo1, mat.clone());
+        mesh1.castShadow = true;
+        mesh1.position.y = 0.45;
+
+        // "Birthday" — bottom
+        const geo2 = new TextGeometry('Birthday', { font, size: 0.55, depth: 0.25, curveSegments: 6, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3 });
+        geo2.center();
+        const mesh2 = new THREE.Mesh(geo2, mat.clone());
+        mesh2.castShadow = true;
+        mesh2.position.y = -0.45;
+
+        // Group both so rotation applies together
+        textMesh = new THREE.Group();
+        textMesh.add(mesh1, mesh2);
+        textMesh.rotation.x = START_ROT_X;
+        textMesh.rotation.y = START_ROT_Y;
+        scene.add(textMesh);
+      },
+      undefined,
+      () => {
+        document.body.innerHTML = '<div style="color:white;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif">Font failed to load — check your connection</div>';
+      }
+    );
+
+    // --- Animate ---
     function animate() {
       requestAnimationFrame(animate);
       renderer.render(scene, camera);
