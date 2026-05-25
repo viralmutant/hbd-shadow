@@ -80,11 +80,12 @@
     dirLight.shadow.camera.bottom = -4;
     dirLight.shadow.bias = -0.001;
     scene.add(dirLight);
+    scene.add(dirLight.target); // required for shadow camera to orient correctly
 
     // --- Back Wall (receives shadow) ---
     const wall = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 10),
-      new THREE.MeshStandardMaterial({ color: 0x1a1a2e })
+      new THREE.MeshStandardMaterial({ color: 0x3a3a6e }) // lighter so shadow contrast visible
     );
     wall.position.z = -2.5;
     wall.receiveShadow = true;
