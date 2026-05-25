@@ -107,7 +107,7 @@
     let snapping = false;
     let snapProgress = 0; // 0 → 1
     const SNAP_DURATION = 40; // frames (~0.67s at 60fps)
-    let snapFromX = 0, snapFromY = 0;
+    let snapFromX = 0, snapFromY = 0, snapFromZ = 0;
 
     // --- Drag / Touch Rotation ---
     const canvas = renderer.domElement;
@@ -139,8 +139,9 @@
     canvas.addEventListener('touchend', onPointerUp);
     const TARGET_ROT_X = 0;
     const TARGET_ROT_Y = 0;
-    const START_ROT_X = 1.2; // ~70 degrees — looks abstract
-    const START_ROT_Y = 0.5;
+    const START_ROT_X = 0.5;
+    const START_ROT_Y = 1.1;
+    const START_ROT_Z = 0.4;
 
     const loader = new FontLoader();
     loader.load(
@@ -149,24 +150,25 @@
         const mat = new THREE.MeshStandardMaterial({ color: 0x7c3aed, roughness: 0.4, metalness: 0.3 });
 
         // "Happy" — top
-        const geo1 = new TextGeometry('Happy', { font, size: 0.55, depth: 0.25, curveSegments: 6, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3 });
+        const geo1 = new TextGeometry('Happy', { font, size: 0.32, depth: 0.18, curveSegments: 6, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 });
         geo1.center();
         const mesh1 = new THREE.Mesh(geo1, mat.clone());
         mesh1.castShadow = true;
-        mesh1.position.y = 0.45;
+        mesh1.position.y = 0.28;
 
         // "Birthday" — bottom
-        const geo2 = new TextGeometry('Birthday', { font, size: 0.55, depth: 0.25, curveSegments: 6, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3 });
+        const geo2 = new TextGeometry('Birthday', { font, size: 0.32, depth: 0.18, curveSegments: 6, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 });
         geo2.center();
         const mesh2 = new THREE.Mesh(geo2, mat.clone());
         mesh2.castShadow = true;
-        mesh2.position.y = -0.45;
+        mesh2.position.y = -0.28;
 
         // Group both so rotation applies together
         textMesh = new THREE.Group();
         textMesh.add(mesh1, mesh2);
         textMesh.rotation.x = START_ROT_X;
         textMesh.rotation.y = START_ROT_Y;
+        textMesh.rotation.z = START_ROT_Z;
         scene.add(textMesh);
       },
       undefined,
@@ -191,6 +193,7 @@
       snapProgress = 0;
       snapFromX = textMesh.rotation.x;
       snapFromY = textMesh.rotation.y;
+      snapFromZ = textMesh.rotation.z;
       document.getElementById('hint').style.opacity = '0';
     }
 
@@ -212,6 +215,7 @@
         const t = easeOutCubic(snapProgress);
         textMesh.rotation.x = snapFromX + (TARGET_ROT_X - snapFromX) * t;
         textMesh.rotation.y = snapFromY + (TARGET_ROT_Y - snapFromY) * t;
+        textMesh.rotation.z = snapFromZ + (0 - snapFromZ) * t;
         // Intensify light as snap completes
         dirLight.intensity = 1.5 + t * 1.5; // 1.5 → 3.0
         if (snapProgress >= 1) {
