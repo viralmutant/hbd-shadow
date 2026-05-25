@@ -77,6 +77,13 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    // --- Text Object ---
+    let textMesh = null;
+    let isDragging = false;
+    let prevX = 0, prevY = 0;
+    const ROT_SPEED = 0.006;
+    let solved = false;
+
     // --- Drag / Touch Rotation ---
     const canvas = renderer.domElement;
 
@@ -105,13 +112,6 @@
     canvas.addEventListener('touchstart', e => { e.preventDefault(); onPointerDown(e); }, { passive: false });
     canvas.addEventListener('touchmove', e => { e.preventDefault(); onPointerMove(e); }, { passive: false });
     canvas.addEventListener('touchend', onPointerUp);
-
-    // --- Text Object ---
-    let textMesh = null;
-    let isDragging = false;
-    let prevX = 0, prevY = 0;
-    const ROT_SPEED = 0.006;
-    let solved = false;
     const TARGET_ROT_X = 0;
     const TARGET_ROT_Y = 0;
     const START_ROT_X = 1.2; // ~70 degrees — looks abstract
